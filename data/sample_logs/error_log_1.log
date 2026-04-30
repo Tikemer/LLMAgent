@@ -1,0 +1,14 @@
+2024-01-15 10:30:45,123 ERROR [main] com.example.order.service.OrderService - Failed to create order
+java.sql.SQLException: Connection timeout after 30000ms
+    at com.zaxxer.hikari.pool.HikariPool.createConnection(HikariPool.java:619)
+    at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:188)
+    at com.example.order.repository.OrderRepository.save(OrderRepository.java:45)
+    at com.example.order.service.OrderService.createOrder(OrderService.java:78)
+Caused by: java.net.ConnectException: Connection refused
+    at java.net.PlainSocketImpl.socketConnect(Native Method)
+    at java.net.PlainSocketImpl.doConnect(PlainSocketImpl.java:350)
+
+2024-01-15 10:30:46,456 WARN  [http-nio-8080-exec-1] com.example.order.controller.OrderController - Order creation timeout for user: user123
+
+2024-01-15 10:30:47,789 ERROR [main] com.example.order.service.OrderService - Database connection pool exhausted
+HikariPool-1 - Connection is not available, request timed out after 30000ms.

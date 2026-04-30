@@ -1,0 +1,222 @@
+[
+  {
+    "ticket_id": "TICKET-001",
+    "title": "数据库连接超时错误",
+    "description": "应用在高峰期出现数据库连接超时，导致部分请求失败。错误日志显示连接池耗尽，无法获取新连接。",
+    "error_type": "DatabaseError",
+    "affected_module": "order-service",
+    "category": "database",
+    "status": "resolved",
+    "priority": "P1",
+    "occurred_at": "2024-01-15T10:30:00",
+    "resolved_at": "2024-01-15T12:30:00",
+    "root_cause": "数据库连接池配置过小，高峰期连接数不足",
+    "solution": "增加数据库连接池大小从 20 到 50，并添加连接超时监控",
+    "resolution_steps": [
+      "检查数据库连接池配置",
+      "分析高峰期连接使用情况",
+      "调整连接池参数",
+      "添加监控告警"
+    ],
+    "related_logs": "ERROR: Connection timeout after 30000ms\nCaused by: java.sql.SQLException: Connections could not be acquired from the underlying database",
+    "tags": ["database", "timeout", "connection-pool"]
+  },
+  {
+    "ticket_id": "TICKET-002",
+    "title": "内存溢出导致服务崩溃",
+    "description": "用户服务在处理大量数据时发生 OOM，导致服务重启。堆内存使用率达到 95% 以上。",
+    "error_type": "OutOfMemoryError",
+    "affected_module": "user-service",
+    "category": "application",
+    "status": "resolved",
+    "priority": "P0",
+    "occurred_at": "2024-01-20T14:00:00",
+    "resolved_at": "2024-01-20T18:00:00",
+    "root_cause": "批量查询用户数据时未分页，一次性加载过多数据",
+    "solution": "实现分页查询，限制单次查询数据量，添加内存监控",
+    "resolution_steps": [
+      "分析内存使用情况",
+      "定位内存泄漏点",
+      "实现分页查询",
+      "添加内存限制"
+    ],
+    "related_logs": "java.lang.OutOfMemoryError: Java heap space\nat com.example.user.service.UserService.batchQuery(UserService.java:123)",
+    "tags": ["memory", "oom", "performance"]
+  },
+  {
+    "ticket_id": "TICKET-003",
+    "title": "Redis 连接异常",
+    "description": "缓存服务连接 Redis 时出现连接拒绝错误，导致缓存功能不可用。",
+    "error_type": "RedisConnectionError",
+    "affected_module": "cache-service",
+    "category": "network",
+    "status": "resolved",
+    "priority": "P1",
+    "occurred_at": "2024-01-25T09:00:00",
+    "resolved_at": "2024-01-25T10:00:00",
+    "root_cause": "Redis 服务达到最大连接数限制",
+    "solution": "增加 Redis 最大连接数配置，优化连接使用",
+    "resolution_steps": [
+      "检查 Redis 连接数",
+      "分析连接来源",
+      "调整 Redis 配置",
+      "优化连接池"
+    ],
+    "related_logs": "ERR max number of clients reached\nredis.clients.jedis.exceptions.JedisConnectionException: Could not get a resource from the pool",
+    "tags": ["redis", "connection", "cache"]
+  },
+  {
+    "ticket_id": "TICKET-004",
+    "title": "API 响应超时",
+    "description": "支付接口响应时间超过阈值，导致订单创建失败。第三方支付网关响应慢。",
+    "error_type": "TimeoutError",
+    "affected_module": "payment-service",
+    "category": "performance",
+    "status": "resolved",
+    "priority": "P1",
+    "occurred_at": "2024-01-28T16:00:00",
+    "resolved_at": "2024-01-28T19:00:00",
+    "root_cause": "第三方支付网关响应慢，未设置合理的超时时间",
+    "solution": "优化超时配置，添加熔断机制，实现降级策略",
+    "resolution_steps": [
+      "分析接口响应时间",
+      "调整超时配置",
+      "实现熔断器",
+      "添加降级逻辑"
+    ],
+    "related_logs": "ERROR: Request timeout after 60000ms\nfeign.RetryableException: Read timed out executing POST",
+    "tags": ["timeout", "api", "payment"]
+  },
+  {
+    "ticket_id": "TICKET-005",
+    "title": "磁盘空间不足告警",
+    "description": "日志服务器磁盘使用率达到 90%，触发告警。需要清理历史日志。",
+    "error_type": "DiskSpaceWarning",
+    "affected_module": "log-server",
+    "category": "system",
+    "status": "resolved",
+    "priority": "P2",
+    "occurred_at": "2024-01-30T08:00:00",
+    "resolved_at": "2024-01-30T09:00:00",
+    "root_cause": "日志文件未设置自动清理策略，历史日志堆积",
+    "solution": "配置日志轮转和自动清理策略，扩展磁盘空间",
+    "resolution_steps": [
+      "检查磁盘使用情况",
+      "清理历史日志",
+      "配置日志轮转",
+      "添加磁盘监控"
+    ],
+    "related_logs": "WARNING: Disk usage 90%\nNo space left on device",
+    "tags": ["disk", "storage", "log"]
+  },
+  {
+    "ticket_id": "TICKET-006",
+    "title": "Kubernetes Pod 频繁重启",
+    "description": "生产环境 Pod 频繁重启，健康检查失败。容器内存限制设置过低。",
+    "error_type": "PodCrashLoopBackOff",
+    "affected_module": "api-gateway",
+    "category": "system",
+    "status": "resolved",
+    "priority": "P0",
+    "occurred_at": "2024-02-01T11:00:00",
+    "resolved_at": "2024-02-01T14:00:00",
+    "root_cause": "容器内存限制设置过低，导致 OOMKilled",
+    "solution": "增加容器内存限制，优化应用内存使用",
+    "resolution_steps": [
+      "检查 Pod 重启原因",
+      "分析容器资源使用",
+      "调整资源限制",
+      "优化应用内存"
+    ],
+    "related_logs": "State: CrashLoopBackOff\nLast State: Terminated with OOMKilled",
+    "tags": ["kubernetes", "pod", "memory"]
+  },
+  {
+    "ticket_id": "TICKET-007",
+    "title": "消息队列积压",
+    "description": "Kafka 消息积压严重，消费者处理速度跟不上生产者。延迟超过 5 分钟。",
+    "error_type": "MessageQueueBacklog",
+    "affected_module": "message-consumer",
+    "category": "performance",
+    "status": "resolved",
+    "priority": "P1",
+    "occurred_at": "2024-02-05T15:00:00",
+    "resolved_at": "2024-02-05T17:00:00",
+    "root_cause": "消费者处理逻辑存在性能瓶颈，批量处理效率低",
+    "solution": "优化消费者处理逻辑，增加消费者实例数，实现批量处理",
+    "resolution_steps": [
+      "分析消息积压原因",
+      "优化处理逻辑",
+      "增加消费者实例",
+      "实现批量处理"
+    ],
+    "related_logs": "Consumer lag: 50000 messages\nProcessing time: 2000ms per message",
+    "tags": ["kafka", "queue", "performance"]
+  },
+  {
+    "ticket_id": "TICKET-008",
+    "title": "SSL 证书过期",
+    "description": "HTTPS 证书过期导致服务不可访问。需要更新证书配置。",
+    "error_type": "CertificateExpired",
+    "affected_module": "nginx-proxy",
+    "category": "security",
+    "status": "resolved",
+    "priority": "P0",
+    "occurred_at": "2024-02-10T00:00:00",
+    "resolved_at": "2024-02-10T01:00:00",
+    "root_cause": "SSL 证书过期未及时更新",
+    "solution": "更新 SSL 证书，配置自动续期",
+    "resolution_steps": [
+      "检查证书状态",
+      "申请新证书",
+      "更新证书配置",
+      "配置自动续期"
+    ],
+    "related_logs": "SSL: certificate has expired\nnginx: [emerg] SSL_CTX_use_certificate() failed",
+    "tags": ["ssl", "certificate", "security"]
+  },
+  {
+    "ticket_id": "TICKET-009",
+    "title": "数据库死锁",
+    "description": "高并发场景下数据库出现死锁，导致事务超时。需要优化事务逻辑。",
+    "error_type": "DeadlockError",
+    "affected_module": "inventory-service",
+    "category": "database",
+    "status": "resolved",
+    "priority": "P1",
+    "occurred_at": "2024-02-15T10:00:00",
+    "resolved_at": "2024-02-15T12:00:00",
+    "root_cause": "事务锁顺序不一致导致死锁",
+    "solution": "统一事务锁顺序，减少事务持有时间，添加重试机制",
+    "resolution_steps": [
+      "分析死锁日志",
+      "优化事务逻辑",
+      "统一锁顺序",
+      "添加重试机制"
+    ],
+    "related_logs": "Deadlock found when trying to get lock\ntry restarting transaction",
+    "tags": ["database", "deadlock", "transaction"]
+  },
+  {
+    "ticket_id": "TICKET-010",
+    "title": "DNS 解析失败",
+    "description": "服务间调用出现 DNS 解析失败，导致服务不可用。",
+    "error_type": "DNSResolutionError",
+    "affected_module": "service-mesh",
+    "category": "network",
+    "status": "resolved",
+    "priority": "P1",
+    "occurred_at": "2024-02-20T09:00:00",
+    "resolved_at": "2024-02-20T10:00:00",
+    "root_cause": "CoreDNS 配置错误，导致解析失败",
+    "solution": "修复 CoreDNS 配置，添加 DNS 缓存",
+    "resolution_steps": [
+      "检查 DNS 配置",
+      "分析解析失败原因",
+      "修复 CoreDNS 配置",
+      "添加 DNS 缓存"
+    ],
+    "related_logs": "Failed to resolve 'service-a.default.svc.cluster.local'\njava.net.UnknownHostException",
+    "tags": ["dns", "network", "kubernetes"]
+  }
+]
